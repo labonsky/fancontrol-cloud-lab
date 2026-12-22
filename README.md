@@ -2,7 +2,16 @@
 
 Install headless CoolerControl and its terminal client on Debian 13 amd64 with the Gigabyte X870E AORUS MASTER X3D ICE. The installer targets this board and stops on a different model. Use it after [labonsky-bootstrap](https://github.com/labonsky/labonsky-bootstrap) or from any regular account with sudo and Git.
 
-## Install from Fish or Bash
+## Bootstrap contract
+
+This repository maintains the fan component installer for [labonsky-bootstrap](https://github.com/labonsky/labonsky-bootstrap). Bootstrap can download just `setup.sh` at a reviewed commit, verify its SHA-256 and execute `bash setup.sh --bootstrap` as the login user. No checkout or working directory convention is required.
+
+- The installer owns board detection, package installation, module loading, boot persistence, daemon startup and verification.
+- In bootstrap mode an unknown or different board returns success without changes. A failure on the target board stops the caller with a nonzero exit. Standalone installation rejects other boards.
+- No credential prompt beyond sudo. First login is a separate manual step. Header mapping, fan curves, NVIDIA drivers and networking stay outside the installer.
+- Maintain changes here. After testing, update the pinned commit and script checksum in bootstrap and refresh its README checksum. Run `git rev-parse HEAD` and `sha256sum setup.sh` on a clean checkout for the pin values.
+
+## Standalone install from Fish or Bash
 
 Run on the server while it is idle, with firmware cooling working. Review the script before granting sudo access.
 
@@ -21,7 +30,7 @@ The installer does the following.
 2. Downloads cctv 2.6.0 and compares its SHA-256 with the package metadata from the same GitLab project. This checks file integrity and relies on GitLab for authenticity. It runs the version check as your user.
 3. Runs [CoolerControl's repository setup script](https://apt.coolercontrol.org/setup.sh) as root if its APT source or key is missing. This trusts the upstream script and repository.
 4. Installs it87-dkms, checks module selection, configures boot loading if needed and checks for both ITE controllers. If the stock module is still active, schedule a reboot and rerun. No automatic reboot, module unload or ACPI override.
-5. Installs and enables coolercontrold, then installs the TUI in /usr/local/bin. It backs up 2.3.4 as cctv-2.3.4, skips an identical binary and refuses other replacements. Existing daemon and it87 packages are left at their installed versions. Fresh installs use the repository candidates.
+5. Installs and enables coolercontrold, then installs the TUI in /usr/local/bin. It backs up 2.3.4 as cctv-2.3.4, skips the installed target version and refuses other replacements. Existing daemon and it87 packages are left at their installed versions. Fresh installs use the repository candidates.
 
 The setup leaves SSH, Tailscale, passwords, fan profiles and GPU drivers alone. Existing daemon settings may take effect when the service starts. Package installation is incremental. Resolve any error and rerun the script.
 

@@ -83,19 +83,34 @@ configure_driver() {
     fi
 }
 
+# Shared entry point for the standalone installer and labonsky-bootstrap.
+supports_board() {
+    [[ $1 == 'X870E AORUS MASTER X3D ICE' ]]
+}
+
 main() {
+    local board=''
+    (( $# <= 1 )) || die "Use ./setup.sh --help"
     case ${1:-install} in
         --check) check_setup; return ;;
-        --help|-h) echo "Usage: ./setup.sh [install|--check]"; return ;;
-        install) ;;
+        --help|-h) echo "Usage: ./setup.sh [install|--bootstrap|--check]"; return ;;
+        install|--bootstrap) ;;
         *) die "Use ./setup.sh --help" ;;
     esac
+    if [[ -r /sys/class/dmi/id/board_name ]]; then
+        board=$(cat /sys/class/dmi/id/board_name)
+    fi
+    if ! supports_board "$board"; then
+        if [[ ${1:-install} == --bootstrap ]]; then
+            echo "Skipping fan control on ${board:-unidentified motherboard}."
+            return 0
+        fi
+        die "This installer targets X870E AORUS MASTER X3D ICE"
+    fi
     (( EUID != 0 )) || die "Run as your regular user"
     source /etc/os-release
     [[ $ID == debian && $VERSION_ID == 13 && $(dpkg --print-architecture) == amd64 ]] ||
         die "Requires Debian 13 amd64"
-    [[ $(cat /sys/class/dmi/id/board_name) == 'X870E AORUS MASTER X3D ICE' ]] ||
-        die "This installer targets X870E AORUS MASTER X3D ICE"
     command -v sudo >/dev/null || die "Install sudo and grant your login user access"
     sudo -v
     work=$(mktemp -d)
@@ -103,7 +118,10 @@ main() {
     sudo apt-get update
     sudo apt-get install -y --no-remove ca-certificates curl jq lm-sensors pciutils mokutil kmod \
         dkms build-essential linux-headers-amd64 "linux-headers-$kernel"
-    download_client "$work"
+    # A repeat bootstrap should not depend on GitLab for an installed client.
+    if [[ ! -x $target || $("$target" --version) != "cctv $version" ]]; then
+        download_client "$work"
+    fi
     if [[ ! -s /etc/apt/sources.list.d/coolercontrol.sources || ! -s /usr/share/keyrings/coolercontrol-archive-keyring.gpg ]]; then
         curl -fsSL --retry 3 https://apt.coolercontrol.org/setup.sh -o "$work/repository.sh"
         sudo sh "$work/repository.sh"
@@ -113,9 +131,11 @@ main() {
     configure_driver
     sudo apt-get install -y --no-remove --no-upgrade coolercontrold
     sudo systemctl enable --now coolercontrold
-    install_client "$work/cctv"
+    if [[ -f $work/cctv ]]; then
+        install_client "$work/cctv"
+    fi
     check_setup
-    echo "Setup complete. See README.md for first login and the Fish command."
+    echo "Fan components installed. See https://github.com/labonsky/fancontrol-cloud-lab for first login."
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then

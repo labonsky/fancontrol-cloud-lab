@@ -6,6 +6,14 @@ bash -n setup.sh
 bash setup.sh --help
 if bash setup.sh --invalid 2>/dev/null; then exit 1; fi
 source ./setup.sh
+supports_board 'X870E AORUS MASTER X3D ICE'
+if supports_board '' || supports_board 'OTHER'; then exit 1; fi
+# Exercise both board policies without touching the actual system.
+(
+    supports_board() { return 1; }
+    main --bootstrap
+    if (main install) 2>/dev/null; then exit 1; fi
+)
 sandbox=$(mktemp -d)
 trap 'rm -rf -- "$sandbox"' EXIT
 target=$sandbox/bin/cctv
