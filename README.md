@@ -1,5 +1,8 @@
 # fancontrol-cloud-lab
 
+> [!WARNING]
+> **Fan speed control is currently not working.** CoolerControl detects both controllers and displays sensor readings. Troubleshooting will resume with physical access to the machine.
+
 Fan setup for **labonsky-lab** running Debian 13 amd64 on the Gigabyte X870E AORUS MASTER X3D ICE.
 
 [labonsky-bootstrap](https://github.com/labonsky/labonsky-bootstrap) calls the same script you can run directly as your regular sudo user.
