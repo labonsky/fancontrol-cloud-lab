@@ -1,27 +1,38 @@
 # fancontrol-cloud-lab
 
-> [!WARNING]
-> **Fan speed control is currently not working.** CoolerControl detects both controllers and displays sensor readings. Troubleshooting will resume with physical access to the machine.
+## TL;DR
 
-Fan setup for **labonsky-lab** running Debian 13 amd64 on the Gigabyte X870E AORUS MASTER X3D ICE.
+- Sets up sensors on the lab host (Debian 13 amd64, Gigabyte X870E AORUS MASTER X3D ICE).
+- Adds the CoolerControl APT source, loads `it87` at boot and starts `coolercontrold`.
+- Installs `cctv` 2.6.0 for terminal access.
+- **Sensor readings work. Fan speed control still needs on-site testing.**
+- Leaves fan curves, NVIDIA drivers and passwords unchanged.
 
-[labonsky-bootstrap](https://github.com/labonsky/labonsky-bootstrap) calls the same script you can run directly as your regular sudo user.
+## Install
+
+- [labonsky-bootstrap](https://github.com/labonsky/labonsky-bootstrap) runs [setup.sh](setup.sh) for you.
+- For a standalone install, run as your regular sudo user from this checkout.
 
 ```fish
 bash setup.sh
 ```
 
-The script adds the CoolerControl APT repository, installs the it87 DKMS driver, loads it at boot, starts coolercontrold and installs cctv 2.6.0. It leaves fan curves, NVIDIA drivers and passwords alone.
+## Verify
 
-If the stock it87 module was already loaded, reboot when idle and rerun. Use `sensors` to check for IT8696E and IT87952E.
+- Run `systemctl is-active coolercontrold` and expect `active`.
+- Run `sensors` and check for IT8696E and IT87952E.
+- If the stock module was already loaded and IT8696E is missing, reboot when idle and rerun setup.
 
-To use the Web UI, run this on your workstation and open [localhost:11987](http://localhost:11987).
+## Connect
+
+- Replace `USER@HOST` with your SSH login and hostname. Leave this tunnel open on your workstation.
 
 ```fish
-ssh -N -L 11987:127.0.0.1:11987 labonsky@labonsky-lab
+ssh -N -L 11987:127.0.0.1:11987 USER@HOST
 ```
 
-After setting the CoolerControl password, launch the TUI in Fish on the server.
+- Set the password at [localhost:11987](http://localhost:11987).
+- On the lab host, start the terminal UI in Fish. The password stays local to this block.
 
 ```fish
 begin
