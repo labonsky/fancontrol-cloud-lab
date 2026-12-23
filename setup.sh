@@ -9,10 +9,8 @@ sudo apt-get update
 sudo apt-get install -y ca-certificates curl jq lm-sensors dkms build-essential \
     linux-headers-amd64 "linux-headers-$(uname -r)"
 
-if [[ ! -s /etc/apt/sources.list.d/coolercontrol.sources ]]; then
-    curl -fsSL https://apt.coolercontrol.org/setup.sh -o "$work/repo.sh"
-    sudo sh "$work/repo.sh"
-fi
+curl -fsSL https://apt.coolercontrol.org/setup.sh -o "$work/repo.sh"
+sudo sh "$work/repo.sh"
 
 sudo apt-get install -y it87-dkms
 echo it87 | sudo tee /etc/modules-load.d/it87.conf >/dev/null
