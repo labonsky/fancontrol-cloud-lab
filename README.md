@@ -10,7 +10,7 @@
 
 ## Install
 
-- [labonsky-bootstrap](https://github.com/labonsky/labonsky-bootstrap) runs [fancontrol-cloud-lab-setup.sh](fancontrol-cloud-lab-setup.sh) for you.
+- [bootstrap-cloud-lab](https://github.com/labonsky/bootstrap-cloud-lab) runs [fancontrol-cloud-lab-setup.sh](fancontrol-cloud-lab-setup.sh) for you.
 - To run it alone from this checkout, without `sudo`:
 
 ```fish
