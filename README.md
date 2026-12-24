@@ -4,14 +4,13 @@
 
 - Sets up sensors on the lab host (Debian 13 amd64, Gigabyte X870E AORUS MASTER X3D ICE).
 - Adds the CoolerControl APT source, loads `it87` at boot and starts `coolercontrold`.
-- Installs `cctv` 2.6.0 for terminal access.
 - **Sensor readings work. Fan speed control still needs on-site testing.**
 - Leaves fan curves, NVIDIA drivers and passwords unchanged.
 
 ## Install
 
 - [bootstrap-cloud-lab](https://github.com/labonsky/bootstrap-cloud-lab) runs [fancontrol-cloud-lab-setup.sh](fancontrol-cloud-lab-setup.sh) for you.
-- To run it alone from this checkout, without `sudo`:
+- To run it alone from this checkout, use your regular account.
 
 ```fish
 bash fancontrol-cloud-lab-setup.sh
@@ -48,15 +47,4 @@ printf 'http://%s:11987/\n' (tailscale ip -4)
 
 ```fish
 sudo tailscale serve --tcp=11987 off
-```
-
-## Local terminal access
-
-- On the lab host, start the terminal UI in Fish. The password stays local to this block.
-
-```fish
-begin
-    read -slx -P "CoolerControl password: " CCTV_DAEMON_PASSWORD
-    and cctv
-end
 ```
