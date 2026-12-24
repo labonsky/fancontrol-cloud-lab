@@ -23,15 +23,35 @@ bash fancontrol-cloud-lab-setup.sh
 - Run `sensors` and check for IT8696E and IT87952E.
 - If the stock module was already loaded and IT8696E is missing, reboot when idle and rerun setup.
 
-## Connect
+## FW13 browser access
 
-- Replace `USER@HOST` with your SSH login and hostname. Leave this tunnel open on your workstation.
+- Full bootstrap enables [Tailscale Serve](https://tailscale.com/kb/1242/tailscale-serve) after fan setup. The TCP forward persists across reboots.
+- For a standalone install, run this once on `labonsky-lab` with Tailscale connected.
 
 ```fish
-ssh -N -L 11987:127.0.0.1:11987 USER@HOST
+sudo tailscale serve --bg --tcp=11987 tcp://127.0.0.1:11987
 ```
 
-- Set the password at [localhost:11987](http://localhost:11987).
+- On `labonsky-lab`, verify the forward to `127.0.0.1:11987` and print the browser URL.
+
+```fish
+sudo tailscale serve status
+printf 'http://%s:11987/\n' (tailscale ip -4)
+```
+
+- On FW13, connect to Tailscale and open the printed URL in your browser.
+- Set a strong CoolerControl password on first login. Other clients allowed by tailnet policy can also reach the port.
+
+### Disable browser access
+
+- On `labonsky-lab`, remove only this forward. Full bootstrap enables it again.
+
+```fish
+sudo tailscale serve --tcp=11987 off
+```
+
+## Local terminal access
+
 - On the lab host, start the terminal UI in Fish. The password stays local to this block.
 
 ```fish
