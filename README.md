@@ -5,7 +5,7 @@
 - Sets up sensors on the lab host (Debian 13 amd64, Gigabyte X870E AORUS MASTER X3D ICE).
 - Adds the CoolerControl APT source, loads `it87` at boot and starts `coolercontrold`.
 - **Sensor readings work. Fan speed control still needs on-site testing.**
-- Leaves fan curves, NVIDIA drivers and passwords unchanged.
+- The standalone installer leaves fan curves, NVIDIA drivers and passwords unchanged.
 
 ## Install
 
@@ -51,13 +51,41 @@ sudo tailscale serve --tcp=11987 off
 
 ## CoolerControl config backup
 
-- [coolercontrol/](coolercontrol/) is a copy of `/etc/coolercontrol` from CoolerControl 5.2.1, taken 2026-12-25.
-- It holds the fan profiles, channel names, calibrations and UI settings. Setup does not install it.
+- [coolercontrol/](coolercontrol/) contains selected settings from `/etc/coolercontrol` from CoolerControl 5.2.1, taken 2026-12-25.
+- It holds the fan profiles, channel names, calibrations and UI settings. Full bootstrap stages it only on a fresh install.
 - The password file and TLS key are deliberately left out. This repository is public.
-- To restore, run this from the checkout. It overwrites the current CoolerControl settings.
+
+### First boot after CUDA installation
+
+- Full bootstrap stages the snapshot only if CoolerControl had no configuration before setup. Leave settings unchanged until reboot.
+- [restore.sh](restore.sh) runs once before the daemon starts. It requires unchanged settings, IT8696E and two numeric NVIDIA temperatures.
+- A failed restore or validation triggers rollback. A failed attempt is not retried on later boots.
+- Check `sudo journalctl -b -u lab-cooling.service` and verify the channels below. If setup was interrupted or the job failed, use the manual procedure.
+- To undo a successful boot restore, set `rollback` to `/var/lib/cloud-lab-cooling/before.tar.gz` and run the rollback block below.
+
+### Manual restore on labonsky-lab
+
+- Run from a clean checkout with the host idle and both GPUs detected.
+- Keep the daemon running during [restore](https://docs.coolercontrol.org/daemon/config-files). Confirm the source directory when prompted.
+- This snapshot has not been restored on the lab yet. If rejected, stop and inspect the error. Never use `--force`.
 
 ```fish
-sudo systemctl stop coolercontrold
-sudo install -m 644 coolercontrol/* /etc/coolercontrol/
-sudo systemctl start coolercontrold
+set rollback ~/coolercontrol-before-(date +%Y%m%d-%H%M%S).tar.gz
+echo "Rollback archive: $rollback"
+sudo coolercontrold check
+and sudo coolercontrold backup --output "$rollback"
+and sudo coolercontrold restore "$PWD/coolercontrol"
+and sudo coolercontrold check
+and sudo systemctl restart coolercontrold
+and systemctl is-active coolercontrold
+```
+
+- In CoolerControl, verify IT8696E fan1 (AIO), fan2 (intake) and fan5 (exhaust) show RPM and use Mix. Check CPU and both GPU temperatures.
+- If validation or verification fails after replacement, restore the saved archive in the same Fish session. In a new session, set `rollback` to the printed path first.
+
+```fish
+sudo coolercontrold restore "$rollback"
+and sudo coolercontrold check
+and sudo systemctl restart coolercontrold
+and systemctl is-active coolercontrold
 ```
