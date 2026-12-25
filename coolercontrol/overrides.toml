@@ -1,0 +1,11 @@
+# CoolerControl display-name overrides.
+# Managed by coolercontrold: comments are not preserved on rewrite.
+# Hand edits are applied at the next daemon startup.
+
+[devices.fa49f4645cba12961942172e0455e53675b4adbc2ed077a740863e40266e9803]
+device_name = "X870E AORUS MASTER X3D ICE (it8696_a00a0908)"
+
+[devices.fa49f4645cba12961942172e0455e53675b4adbc2ed077a740863e40266e9803.channels]
+fan1 = { label = "ARCTIC Liquid Freezer III Pro 420 A-RGB" }
+fan2 = { label = "Intake" }
+fan5 = { label = "Exhaust" }
