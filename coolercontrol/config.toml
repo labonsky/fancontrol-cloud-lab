@@ -91,7 +91,7 @@ name = "RTX 5090 ASUS"
 p_type = "Graph"
 function_uid = "0"
 speed_profile = [[0.0, 10], [60.0, 10], [70.0, 70], [80.0, 100], [100.0, 100]]
-temp_source = { temp_name = "temp1", device_uid = "c1c4f573af5adb37f4b2b21c38e7ab00131dec4e073a10af87799b5e930fee88" }
+temp_source = { temp_name = "GPU Temp", device_uid = "b6d02588487877ec3238ea90ec100fdbb64c4a4bd72a37fcaf8961bbe9f9741f" }
 temp_min = 0.0
 temp_max = 100.0
 
