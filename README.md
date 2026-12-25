@@ -48,3 +48,16 @@ printf 'http://%s:11987/\n' (tailscale ip -4)
 ```fish
 sudo tailscale serve --tcp=11987 off
 ```
+
+## CoolerControl config backup
+
+- [coolercontrol/](coolercontrol/) is a copy of `/etc/coolercontrol` from CoolerControl 5.2.1, taken 2026-12-25.
+- It holds the fan profiles, channel names, calibrations and UI settings. Setup does not install it.
+- The password file and TLS key are deliberately left out. This repository is public.
+- To restore, run this from the checkout. It overwrites the current CoolerControl settings.
+
+```fish
+sudo systemctl stop coolercontrold
+sudo install -m 644 coolercontrol/* /etc/coolercontrol/
+sudo systemctl start coolercontrold
+```
