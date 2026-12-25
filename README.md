@@ -5,7 +5,7 @@
 - Sets up sensors on the lab host (Debian 13 amd64, Gigabyte X870E AORUS MASTER X3D ICE).
 - Adds the CoolerControl APT source, loads `it87` at boot and starts `coolercontrold`.
 - **Sensor readings work. Fan speed control still needs on-site testing.**
-- Leaves fan curves, NVIDIA drivers and passwords unchanged.
+- The standalone installer leaves fan curves, NVIDIA drivers and passwords unchanged.
 
 ## Install
 
@@ -52,10 +52,18 @@ sudo tailscale serve --tcp=11987 off
 ## CoolerControl config backup
 
 - [coolercontrol/](coolercontrol/) contains selected settings from `/etc/coolercontrol` from CoolerControl 5.2.1, taken 2026-12-25.
-- It holds the fan profiles, channel names, calibrations and UI settings. Setup does not install it.
+- It holds the fan profiles, channel names, calibrations and UI settings. Full bootstrap stages it only on a fresh install.
 - The password file and TLS key are deliberately left out. This repository is public.
 
-### Restore on labonsky-lab
+### First boot after CUDA installation
+
+- Full bootstrap stages the snapshot only if CoolerControl had no configuration before setup. Leave settings unchanged until reboot.
+- [restore.sh](restore.sh) runs once before the daemon starts. It requires unchanged settings, IT8696E and two numeric NVIDIA temperatures.
+- A failed restore or validation triggers rollback. A failed attempt is not retried on later boots.
+- Check `sudo journalctl -b -u lab-cooling.service` and verify the channels below. If setup was interrupted or the job failed, use the manual procedure.
+- To undo a successful boot restore, set `rollback` to `/var/lib/cloud-lab-cooling/before.tar.gz` and run the rollback block below.
+
+### Manual restore on labonsky-lab
 
 - Run from a clean checkout with the host idle and both GPUs detected.
 - Keep the daemon running during [restore](https://docs.coolercontrol.org/daemon/config-files). Confirm the source directory when prompted.
