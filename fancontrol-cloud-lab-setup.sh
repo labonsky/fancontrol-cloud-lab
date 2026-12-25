@@ -6,7 +6,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 sudo apt-get update
-sudo apt-get install -y ca-certificates curl jq lm-sensors dkms build-essential \
+sudo apt-get install -y ca-certificates curl lm-sensors dkms build-essential \
     linux-headers-amd64 "linux-headers-$(uname -r)"
 
 curl -fsSL https://apt.coolercontrol.org/setup.sh -o "$work/repo.sh"
@@ -22,14 +22,3 @@ fi
 
 sudo apt-get install -y coolercontrold
 sudo systemctl enable --now coolercontrold
-
-# The old master/latest binary uses SSE routes removed in CoolerControl 5.2.
-version=2.6.0
-api=https://gitlab.com/api/v4/projects/69657520/packages
-id=$(curl -fsSL "$api?package_type=generic&package_name=releases&package_version=$version" |
-    jq -er --arg v "$version" '.[] | select(.name=="releases" and .version==$v) | .id')
-sha=$(curl -fsSL "$api/$id/package_files" | jq -er '.[] | select(.file_name=="cctv") | .file_sha256')
-curl -fsSL "$api/generic/releases/$version/cctv" -o "$work/cctv"
-printf '%s  %s\n' "$sha" "$work/cctv" | sha256sum -c -
-sudo install -Dm755 "$work/cctv" /usr/local/bin/cctv
-/usr/local/bin/cctv --version
