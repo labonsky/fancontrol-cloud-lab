@@ -4,7 +4,14 @@ set -euo pipefail
 
 # Consume the request even on failure. Never overwrite later manual changes.
 mv pending attempted
-sha256sum --check baseline.sha256
+# Check the entire settings set, including files added since staging.
+baseline=$(sort baseline.sha256)
+current=$(find /etc/coolercontrol -maxdepth 1 -type f \( -name '*.toml' -o -name '*.json' \) \
+    -exec sha256sum {} + | sort)
+[[ -n $baseline && $current == "$baseline" ]] || {
+    echo 'CoolerControl settings changed. Keeping current settings.' >&2
+    exit 1
+}
 grep -qs '^it8696' /sys/class/hwmon/hwmon*/name || {
     echo 'IT8696E missing. Keeping current settings.' >&2
     exit 1
