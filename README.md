@@ -16,6 +16,23 @@
 bash fancontrol-cloud-lab-setup.sh
 ```
 
+### CoolerControl repository script
+
+- Setup runs the upstream `setup.sh` as root only if it matches the reviewed SHA-256 in `repo_sha256`. A changed or partial download stops setup before it runs.
+- On a mismatch, rerun once in case the download was damaged. If it still fails, download a copy and review it without running it.
+
+```fish
+set review (mktemp -d)
+and curl -fsSL https://apt.coolercontrol.org/setup.sh -o $review/setup.sh
+and sha256sum $review/setup.sh
+and less $review/setup.sh
+```
+
+- Check the APT source URL, the signing key and every command it runs. If anything is unexpected, stop and keep the old digest.
+- If the script is acceptable, set `repo_sha256` to the digest of that reviewed copy and commit the change.
+- Then update any commit or checksum pin for this installer in [bootstrap-cloud-lab](https://github.com/labonsky/bootstrap-cloud-lab). Until then, bootstrap may use the old version.
+- The digest covers only `setup.sh`. Files it downloads and the packages APT installs have separate checks.
+
 ## Verify
 
 - Run `systemctl is-active coolercontrold` and expect `active`.
@@ -58,9 +75,11 @@ sudo tailscale serve --tcp=11987 off
 ### First boot after CUDA installation
 
 - Full bootstrap stages the snapshot only if CoolerControl had no configuration before setup. Leave settings unchanged until reboot.
-- [restore.sh](restore.sh) runs once before the daemon starts. It requires unchanged settings, IT8696E and two NVIDIA temperatures in whole or fractional degrees.
-- A failed restore or validation triggers rollback. A failed attempt is not retried on later boots.
-- Check `sudo journalctl -b -u lab-cooling.service` and verify the channels below. For an interrupted install, [resume bootstrap](https://github.com/labonsky/bootstrap-cloud-lab#interrupted-cooling-setup) first. If bootstrap reports a manual recovery or the boot job failed, use the manual procedure below.
+- [restore.sh](restore.sh) runs once before the daemon starts. It moves `pending` to `attempted`, checks for unchanged settings, IT8696E and two NVIDIA temperatures (whole or fractional), then saves a private `before.tar.gz` without overwriting an existing file or link.
+- It rechecks the full settings baseline immediately before replacement. Once replacement starts, a failure or `INT`, `TERM` or `HUP` triggers one rollback and validation. A failed attempt keeps `attempted` and the archive for inspection. Never rearm it.
+- After an interrupted install, follow [bootstrap recovery](https://github.com/labonsky/bootstrap-cloud-lab#interrupted-cooling-setup). After a boot failure, inspect `sudo journalctl -u lab-cooling.service` and `sudo ls -la /var/lib/cloud-lab-cooling`. A successful restore leaves `restored`.
+- Power loss or `SIGKILL` can interrupt replacement or rollback. Check `sudo coolercontrold check`, `systemctl is-active coolercontrold` and the live curves, RPM and temperatures. Treat an unverified replacement as incomplete.
+- If recovery is needed and the pre-restore archive is intact, set `rollback` to `/var/lib/cloud-lab-cooling/before.tar.gz` and use the rollback block below. If the archive is missing or invalid, preserve any `.before.*` directory and follow the manual procedure with a known good snapshot. Verify the result before acknowledging `attempted`.
 - To undo a successful boot restore, set `rollback` to `/var/lib/cloud-lab-cooling/before.tar.gz` and run the rollback block below.
 
 ### Manual restore on labonsky-lab
