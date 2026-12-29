@@ -16,9 +16,13 @@ grep -qs '^it8696' /sys/class/hwmon/hwmon*/name || {
     echo 'IT8696E missing. Keeping current settings.' >&2
     exit 1
 }
+# Drivers report temperatures in whole or fractional degrees.
+export LC_ALL=C
+number='[0-9]+([.][0-9]+)?'
+pair="^${number}"$'\n'"${number}$"
 for attempt in {1..15}; do
-    if temps=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits) &&
-        [[ $temps =~ ^[0-9]+$'\n'[0-9]+$ ]]; then
+    if temps=$(timeout -k 1 3 nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits) &&
+        [[ $temps =~ $pair ]]; then
         break
     fi
     if (( attempt == 15 )); then
@@ -30,6 +34,7 @@ done
 
 coolercontrold check
 coolercontrold backup --output "$PWD/before.tar.gz"
+test -s before.tar.gz
 if coolercontrold restore --yes "$PWD/coolercontrol" && coolercontrold check; then
     mv attempted restored
 else
