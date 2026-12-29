@@ -4,7 +4,7 @@
 
 - Sets up sensors on the lab host (Debian 13 amd64, Gigabyte X870E AORUS MASTER X3D ICE).
 - Adds the CoolerControl APT source, loads `it87` at boot and starts `coolercontrold`.
-- **Sensor readings work. Fan speed control still needs on-site testing.**
+- [Calibration data](coolercontrol/calibrations.json) from 24 December 2026 records speed changes across PWM settings for IT8696E fan1, fan2 and fan5. Live RPM, PWM and curve checks passed on 29 December. These checks do not establish cooling performance under sustained load.
 - The standalone installer leaves fan curves, NVIDIA drivers and passwords unchanged.
 
 ## Install
