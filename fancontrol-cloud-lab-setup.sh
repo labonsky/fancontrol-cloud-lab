@@ -9,7 +9,13 @@ sudo apt-get update
 sudo apt-get install -y ca-certificates curl lm-sensors dkms build-essential \
     linux-headers-amd64 "linux-headers-$(uname -r)"
 
+# Reviewed copy. See README before changing this digest.
+repo_sha256=be13af39548bf9f2b53323b9e33d5c38add1d93d5bd0d46441bb1c569602d196
 curl -fsSL https://apt.coolercontrol.org/setup.sh -o "$work/repo.sh"
+if ! echo "$repo_sha256  $work/repo.sh" | sha256sum --check --quiet -; then
+    echo "CoolerControl setup.sh does not match the reviewed digest. It was not run. See README." >&2
+    exit 1
+fi
 sudo sh "$work/repo.sh"
 
 sudo apt-get install -y it87-dkms
