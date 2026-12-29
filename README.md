@@ -60,7 +60,7 @@ sudo tailscale serve --tcp=11987 off
 - Full bootstrap stages the snapshot only if CoolerControl had no configuration before setup. Leave settings unchanged until reboot.
 - [restore.sh](restore.sh) runs once before the daemon starts. It requires unchanged settings, IT8696E and two numeric NVIDIA temperatures.
 - A failed restore or validation triggers rollback. A failed attempt is not retried on later boots.
-- Check `sudo journalctl -b -u lab-cooling.service` and verify the channels below. If setup was interrupted or the job failed, use the manual procedure.
+- Check `sudo journalctl -b -u lab-cooling.service` and verify the channels below. For an interrupted install, [resume bootstrap](https://github.com/labonsky/bootstrap-cloud-lab#interrupted-cooling-setup) first. If bootstrap reports a manual recovery or the boot job failed, use the manual procedure below.
 - To undo a successful boot restore, set `rollback` to `/var/lib/cloud-lab-cooling/before.tar.gz` and run the rollback block below.
 
 ### Manual restore on labonsky-lab
@@ -81,6 +81,7 @@ and systemctl is-active coolercontrold
 ```
 
 - In CoolerControl, verify IT8696E fan1 (AIO), fan2 (intake) and fan5 (exhaust) show RPM and use Mix. Check CPU and both GPU temperatures.
+- If bootstrap marked recovery as `manual`, [acknowledge it](https://github.com/labonsky/bootstrap-cloud-lab#interrupted-cooling-setup) only after verifying the live curves and temperatures.
 - If validation or verification fails after replacement, restore the saved archive in the same Fish session. In a new session, set `rollback` to the printed path first.
 
 ```fish
